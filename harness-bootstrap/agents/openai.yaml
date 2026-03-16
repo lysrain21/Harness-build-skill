@@ -1,0 +1,4 @@
+interface:
+  display_name: "Harness Bootstrap"
+  short_description: "Bootstrap an agent-first Harness repo"
+  default_prompt: "Use $harness-bootstrap to scaffold or adapt an agent-first Harness for this repository."
