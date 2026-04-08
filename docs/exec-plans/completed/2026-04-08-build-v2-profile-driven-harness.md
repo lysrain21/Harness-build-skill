@@ -44,5 +44,8 @@ Created the new repo-level design, plan, generated, product-spec, and reference 
 ### Update 3
 Added the new `harness-from-profile/` skill package with references, scaffold script, and monorepo template assets.
 
+### Update 4
+Validated the scaffold script, committed the repo changes as `Add v2 profile-driven harness skill`, and pushed branch `v2` to `origin`.
+
 ## Result
-The repo now has a first v2 implementation of a reusable Harness builder based on a project profile document. The remaining final step is to validate, commit, and push branch `v2`.
+The repo now has a first v2 implementation of a reusable Harness builder based on a project profile document, and the branch is published at `origin/v2`.
