@@ -1,92 +1,116 @@
-# Harness Bootstrap
+# Harness Build Skill
 
-Harness Bootstrap is a best-practical scaffold for building an agent-first Harness system. It packages the core ideas from OpenAI's February 11, 2026 "Harness engineering" article into a reusable skill plus three ready-to-copy repository templates.
+Harness Build Skill is a profile-driven bootstrap project for building agent-first monorepo Harness systems.
 
-This repo is designed for teams who want agents to work from repository truth instead of chat memory. The result is a fast starting point for software engineering, research workflows, and general operational or knowledge-work systems.
+The core idea is simple:
 
-## Why This Exists
+1. fill one project profile document
+2. let a reusable skill read that profile
+3. scaffold a legible Harness structure around the real project facts
 
-Most teams do not need a giant agent manual. They need a small, legible operating system:
+This keeps the generic Harness operating model separate from project-specific policy.
 
-- `AGENTS.md` as a map, not an encyclopedia
-- versioned docs as the system of record
-- explicit invariants and validation
-- active plans and debt tracking in-repo
-- cleanup loops that keep agent output from drifting
+## What V2 Adds
 
-That is what this scaffold gives you.
+This branch adds a new reusable layer on top of the earlier bootstrap work:
 
-## What You Get
+- `harness-from-profile/` - a skill that reads a project profile and builds the Harness around it
+- `docs/generated/harness-profile-template.md` - the profile document a team fills in first
+- `docs/design-docs/` - the design logic behind the abstraction
+- `docs/exec-plans/` - active/completed work tracking for this repo itself
+- repo-level docs that dogfood the same Harness shape being generated for other projects
 
-- `harness-bootstrap/`: the reusable skill package
-- `harness-bootstrap/scripts/bootstrap_harness.py`: a deterministic scaffold copier
-- `harness-bootstrap/assets/templates/software`: a code-focused Harness template
-- `harness-bootstrap/assets/templates/research`: a research and eval Harness template
-- `harness-bootstrap/assets/templates/general`: a mixed workflow Harness template
-- `agent-harness-minimal/`: the original minimal source material kept as reference
+## Core Shape
+
+```text
+generic harness
+  <- folder structure
+  <- doc roles
+  <- planning system
+  <- archive rules
+
+project profile
+  <- project purpose
+  <- repo map
+  <- routing rules
+  <- workflows
+  <- quality priorities
+
+skill
+  <- reads profile
+  <- scaffolds harness
+  <- fills stable docs
+  <- leaves TODOs where facts are missing
+```
 
 ## Quick Start
 
-Install or copy the `harness-bootstrap/` folder into your Codex skills directory, then invoke it directly:
+### 1. Fill a profile
+
+Start from `docs/generated/harness-profile-template.md` and create a real `HARNESS_PROFILE.md` for your target repo.
+
+### 2. Use the skill
+
+Install or copy `harness-from-profile/` into your Pi skills directory, then invoke it for the target repo.
 
 ```text
-Use $harness-bootstrap to scaffold an agent-first Harness for this repository.
+Use $harness-from-profile to bootstrap this monorepo from HARNESS_PROFILE.md.
 ```
 
-You can also bootstrap without the skill runtime:
+### 3. Or run the scaffold script directly
 
 ```bash
-python3 harness-bootstrap/scripts/bootstrap_harness.py \
-  --template software \
-  --target /path/to/your-repo \
-  --project-name my-product
+python3 harness-from-profile/scripts/bootstrap_harness_scaffold.py \
+  --template monorepo \
+  --target /path/to/target-repo \
+  --project-name my-project
 ```
 
-After scaffolding:
-
-1. Rewrite `AGENTS.md` so it points at the real repo docs.
-2. Fill `docs/architecture/monorepo-map.md` with actual ownership and boundaries.
-3. Replace the validation placeholders with real commands.
-4. Add the first task plan under `plans/active/` for non-trivial work.
-
-## Template Guide
-
-### `software`
-
-Use this when the repository primarily owns product code, services, packages, or infrastructure.
-
-### `research`
-
-Use this when the repository primarily owns datasets, experiments, analyses, or benchmark/eval outputs.
-
-### `general`
-
-Use this when the repository primarily owns workflows, references, deliverables, or automations that are not centered on a traditional codebase.
-
-## Design Principles
-
-The scaffold follows a few strong rules:
-
-- keep repository knowledge local and versioned
-- prefer progressive disclosure over one giant instruction file
-- enforce boundaries and invariants mechanically when they repeat
-- treat validation and cleanup as first-class parts of the system
-- optimize for agent legibility, not just human intuition
+The script creates the stable skeleton. The skill is responsible for translating the real profile into repo-specific docs.
 
 ## Repo Layout
 
 ```text
 .
-├── harness-bootstrap/
+├── AGENTS.md
+├── ARCHITECTURE.md
+├── DESIGN.md
+├── FRONTEND.md
+├── PLANS.md
+├── PRODUCT_SENSE.md
+├── QUALITY_SCORE.md
+├── RELIABILITY.md
+├── SECURITY.md
+├── docs/
+│   ├── design-docs/
+│   ├── exec-plans/
+│   ├── generated/
+│   ├── product-specs/
+│   └── references/
+├── harness-from-profile/
 │   ├── SKILL.md
-│   ├── agents/openai.yaml
-│   ├── scripts/bootstrap_harness.py
+│   ├── scripts/
 │   ├── references/
-│   └── assets/templates/
-├── agent-harness-minimal/
-└── task.md
+│   └── assets/templates/monorepo/
+├── harness-bootstrap/            # earlier v1 bootstrap work kept as reference
+└── agent-harness-minimal/        # earlier minimal source material kept as reference
 ```
 
-## Positioning
+## Legacy Material
 
-This project is intended to be the best practical Harness system bootstrap for teams using Codex-style agents today: small enough to adopt quickly, opinionated enough to keep agents effective, and flexible enough to adapt to software, research, or general work.
+This repo already had a useful first-generation bootstrap:
+
+- `harness-bootstrap/`
+- `agent-harness-minimal/`
+- `Harness engineering_ leveraging Codex in an agent-first world _ OpenAI.pdf`
+
+V2 does not delete that history. It builds a more abstract, profile-driven layer next to it.
+
+## Why This Matters
+
+A good Harness should not be hard-coded to one product. It should separate:
+
+- the reusable operating system
+- the project-specific facts
+
+That separation is what this repo is trying to make practical.

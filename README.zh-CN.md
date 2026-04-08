@@ -1,92 +1,79 @@
-# Harness Bootstrap
+# Harness Build Skill
 
-Harness Bootstrap 是一个面向 agent-first 工作方式的最佳实践型 Harness 脚手架。它把 OpenAI 在 2026 年 2 月 11 日发布的《Harness engineering》文章中的核心方法，整理成一个可复用 skill，加上三套可直接复制的仓库模板。
+Harness Build Skill 是一个面向 monorepo 的、由项目画像驱动的 Harness 搭建项目。
 
-这个仓库面向希望让 agent 依赖“仓库内事实”而不是“聊天上下文记忆”的团队。它可以作为软件工程、科研流程、以及一般运营/知识工作系统的高质量起点。
+它要解决的问题很直接：
 
-## 为什么要做这个
+1. 先填写一份项目画像文档
+2. 再让一个可复用 skill 读取这份文档
+3. 根据真实项目事实，生成一套清晰的 Harness 结构
 
-大多数团队不需要一份超长的 agent 操作手册，而是需要一个小而清晰的操作系统：
+这样就能把“通用 Harness 结构”和“项目专属规则”分开。
 
-- 用 `AGENTS.md` 做目录，而不是百科全书
-- 用版本化文档做系统事实来源
-- 明确 invariants、边界和验证方式
-- 把 active plans 和 debt tracking 放进仓库
-- 用持续 cleanup 防止 agent 输出逐渐漂移
+## V2 做了什么
 
-这正是这个脚手架提供的能力。
+这个分支在早期 bootstrap 工作的基础上，加了一层更抽象的能力：
 
-## 你会得到什么
+- `harness-from-profile/`：新的可复用 skill
+- `docs/generated/harness-profile-template.md`：先填写的项目画像模板
+- `docs/design-docs/`：为什么这样抽象的设计说明
+- `docs/exec-plans/`：这个仓库自己的 active/completed 执行记录
+- 仓库级文档：让这个项目自己也用同样的 Harness 结构
 
-- `harness-bootstrap/`：可复用的 skill 包
-- `harness-bootstrap/scripts/bootstrap_harness.py`：确定性的 scaffold 复制脚本
-- `harness-bootstrap/assets/templates/software`：面向代码仓库的 Harness 模板
-- `harness-bootstrap/assets/templates/research`：面向科研与 eval 的 Harness 模板
-- `harness-bootstrap/assets/templates/general`：面向通用工作流的 Harness 模板
-- `agent-harness-minimal/`：保留下来的原始最小样板，作为参考来源
+## 核心结构
+
+```text
+通用 Harness
+  <- 文件结构
+  <- 文档职责
+  <- plan 系统
+  <- archive 规则
+
+项目画像
+  <- 项目目标
+  <- repo 地图
+  <- workflow
+  <- routing 规则
+  <- 质量优先级
+
+skill
+  <- 读取画像
+  <- 搭建 Harness
+  <- 填充稳定文档
+  <- 缺信息时留下 TODO
+```
 
 ## 快速开始
 
-把 `harness-bootstrap/` 放到你的 Codex skills 目录中，然后直接调用：
+### 1. 先填写画像
+
+从 `docs/generated/harness-profile-template.md` 开始，生成目标仓库自己的 `HARNESS_PROFILE.md`。
+
+### 2. 再使用 skill
+
+把 `harness-from-profile/` 放到你的 Pi skills 目录，然后在目标仓库调用它。
 
 ```text
-Use $harness-bootstrap to scaffold an agent-first Harness for this repository.
+Use $harness-from-profile to bootstrap this monorepo from HARNESS_PROFILE.md.
 ```
 
-如果你不走 skill 运行时，也可以直接用脚本生成：
+### 3. 或者直接跑脚本
 
 ```bash
-python3 harness-bootstrap/scripts/bootstrap_harness.py \
-  --template software \
-  --target /path/to/your-repo \
-  --project-name my-product
+python3 harness-from-profile/scripts/bootstrap_harness_scaffold.py \
+  --template monorepo \
+  --target /path/to/target-repo \
+  --project-name my-project
 ```
 
-生成之后，先做这四件事：
+脚本负责生成稳定骨架，skill 负责把真实画像翻译成具体 repo 文档。
 
-1. 重写 `AGENTS.md`，让它只指向真实存在的 repo 文档。
-2. 把真实的 ownership 和 boundary 写进 `docs/architecture/monorepo-map.md`。
-3. 把 `docs/validation/checks.md` 里的占位内容换成真实命令。
-4. 对非 trivial 任务，在 `plans/active/` 下写第一份计划。
+## 历史材料
 
-## 模板选择
+这个仓库已经有一套早期成果：
 
-### `software`
+- `harness-bootstrap/`
+- `agent-harness-minimal/`
+- `Harness engineering_ leveraging Codex in an agent-first world _ OpenAI.pdf`
 
-适合以产品代码、服务、共享包、基础设施为主的仓库。
-
-### `research`
-
-适合以数据集、实验、分析、benchmark、eval 输出为主的仓库。
-
-### `general`
-
-适合以工作流、参考资料、交付物、自动化为主，不是传统代码仓库核心形态的系统。
-
-## 设计原则
-
-这个脚手架坚持几条强原则：
-
-- 让仓库内知识成为唯一可发现、可版本化的事实来源
-- 用 progressive disclosure 替代一个超大的说明文件
-- 一旦规则重复出现，就尽量机械化落地
-- 把验证和 cleanup 当成系统本身的一部分
-- 优先优化 agent 的可读性，而不是只优化人类的直觉
-
-## 仓库结构
-
-```text
-.
-├── harness-bootstrap/
-│   ├── SKILL.md
-│   ├── agents/openai.yaml
-│   ├── scripts/bootstrap_harness.py
-│   ├── references/
-│   └── assets/templates/
-├── agent-harness-minimal/
-└── task.md
-```
-
-## 项目定位
-
-这个项目的目标，是成为当前基于 Codex 风格 agent 搭建 Harness 系统时，最好用、最容易落地的实践型脚手架：足够小，可以快速采用；足够有原则，能让 agent 稳定工作；也足够灵活，可以适配软件、科研和通用工作流。
+V2 不删除这些历史，而是在它们旁边增加一层“由画像驱动”的抽象能力。
